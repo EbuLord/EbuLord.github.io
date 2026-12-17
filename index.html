@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head><title>EbuLord Global</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body style="text-align:center;font-family:sans-serif;padding:40px">
+<h1>EbuLord Global</h1>
+<p>Welcome to EbuLord Global - Shop, Learn & Earn with Pi</p>
+<button onclick="login()" style="padding:15px 30px;background:#6a1b9a;color:white;border:none;border-radius:10px;font-size:18px">Sign in with Pi</button>
+<p><a href="privacy.html">Privacy</a> | <a href="terms.html">Terms</a></p>
+<script>
+Pi.init({version:"2.0", sandbox:false});
+async function login(){
+  try{
+    const auth = await Pi.authenticate(['username','payments'], ()=>{});
+    alert('Welcome '+auth.user.username);
+  }catch(e){ alert('Login failed: '+e); }
+}
+</script>
+</body>
+</html>
