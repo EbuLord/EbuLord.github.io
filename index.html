@@ -37,13 +37,14 @@ input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;ma
 <div class="grid" id="products"></div>
 <div style="padding:14px;text-align:center;padding-bottom:80px"><h3>💜 Why EbuLord Global?</h3><p>Fast Delivery • Secure Pi Payment • Lagos, Nigeria</p><button class="bp" onclick="alert('WhatsApp: Replace with your number')">💬 Chat on WhatsApp</button></div>
 <div class="bar"><b>🛒 <span id="count2">0</span> items • <span id="total2">0</span> π</b><button class="bp" onclick="showCart()">View Cart</button></div>
-
-<script>cons<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
 const BACKEND="https://backend.appstudio...";
-try{ Pi.init({version:"2.0",sandbox:true}); }catch(e){ console.log("Pi init fail",e); } 
-const BACKEND="https://backend.appstudio-..."
-Pi.init({version:"2.0",sandbox:true});
+try{ Pi.init({version:"2.0",sandbox:true}); }catch(e){}
+
+
+
+
 let cart=[],user=null,cat='All';
 let orders=JSON.parse(localStorage.getItem('ebu_orders')||'[]');
 const products=[
