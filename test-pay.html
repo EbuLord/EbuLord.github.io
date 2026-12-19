@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script>Pi.init({version:"2.0", sandbox:true});</script></head>
+<body style="font-family:sans-serif;padding:20px;text-align:center">
+<h2>EbuLord Test Pay</h2>
+<button onclick="login()" style="padding:15px 30px;font-size:18px">1. Login with Pi</button><br><br>
+<button onclick="pay()" style="padding:15px 30px;font-size:18px;background:#6c2bd9;color:#fff">2. Pay 0.1 Test-Pi</button>
+<p id="msg"></p>
+<script>
+async function login(){
+ try{ let a=await Pi.authenticate(['username','payments'],u=>{}); document.getElementById('msg').innerText='Logged in as '+a.user.username; }
+ catch(e){ document.getElementById('msg').innerText='Login failed: '+e.message; }
+}
+async function pay(){
+ try{ await Pi.createPayment({amount:0.1,memo:'EbuLord Test',metadata:{t:'test'}},{
+  onReadyForServerApproval:(id)=>{ document.getElementById('msg').innerText='Approved '+id; },
+  onReadyForServerCompletion:(id,txid)=>{ document.getElementById('msg').innerText='SUCCESS TX: '+txid; },
+  onCancel:(id)=>{ document.getElementById('msg').innerText='Cancelled'; },
+  onError:(e)=>{ document.getElementById('msg').innerText='Error: '+e.message; }
+ }); }catch(e){ document.getElementById('msg').innerText='Pay failed: '+e.message; }
+}
+</script></body></html>
