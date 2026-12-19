@@ -39,7 +39,7 @@ input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;ma
 <div class="bar"><b>🛒 <span id="count2">0</span> items • <span id="total2">0</span> π</b><button class="bp" onclick="showCart()">View Cart</button></div>
 
 <script>
-const BACKEND="https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
+const BACKEND="
 Pi.init({version:"2.0",sandbox:true});
 let cart=[],user=null,cat='All';
 let orders=JSON.parse(localStorage.getItem('ebu_orders')||'[]');
