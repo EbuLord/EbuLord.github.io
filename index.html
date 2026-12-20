@@ -89,7 +89,12 @@ async function checkout(){if(!cart.length)return alert('Cart is empty');if(!user
 function sendPi(){let to=prompt('Enter Pi username to send to:');if(!to)return;let amt=prompt('Enter amount in Pi:');if(!amt)return;alert('Send '+amt+' π to @'+to+'\nOpen Pi Wallet to complete in Testnet.');}
 function receivePi(){let u=user?user.username:'etoppyofficial';alert('Receive Pi\nSend Pi to: @'+u+'\nWallet: EbuLord Global');}
 render();update();
-</script><style>img[src*="A0037"]{display:none!important}header img[src*="A0037"]{display:inline-block!important;visibility:visible!important;opacity:1!important;width:55px!important;height:55px!important;object-fit:contain!important;margin:0 8px 0 0!important;vertical-align:middle!important}header,header *,header h1,header p,header span,header div{color:#000!important;text-shadow:none!important}div[style*="center"] img[src*="A0037"],.hero img[src*="A0037"]{display:none!important}</style></body></html>
+<div style="background:#000;color:#fff;text-align:center;padding:18px;border-radius:14px;margin:16px">
+<h3 style="margin:0 0 8px">Pay with Pi 💜</h3>
+<p style="margin:0 0 8px;font-size:14px;word-break:break-all" id="piAddress">GAZRGU7QI26YNKTJMKPWD7BLEL7TDGHDZMF6ITIOBWU4CXK24ZTXSKWJ</p>
+<button onclick="navigator.clipboard.writeText(document.getElementById('piAddress').innerText);this.innerText='Copied!'" style="background:#F5C518;color:#000;border:none;padding:10px 18px;border-radius:20px;font-weight:bold">Copy Pi Address</button>
+<p style="font-size:12px;margin:8px 0 0">Send Pi only to this address. Never send your passphrase to anyone.</p>
+</div></script><style>img[src*="A0037"]{display:none!important}header img[src*="A0037"]{display:inline-block!important;visibility:visible!important;opacity:1!important;width:55px!important;height:55px!important;object-fit:contain!important;margin:0 8px 0 0!important;vertical-align:middle!important}header,header *,header h1,header p,header span,header div{color:#000!important;text-shadow:none!important}div[style*="center"] img[src*="A0037"],.hero img[src*="A0037"]{display:none!important}</style></body></html>
   
     
     
