@@ -89,7 +89,7 @@ async function checkout(){if(!cart.length)return alert('Cart is empty');if(!user
 function sendPi(){let to=prompt('Enter Pi username to send to:');if(!to)return;let amt=prompt('Enter amount in Pi:');if(!amt)return;alert('Send '+amt+' π to @'+to+'\nOpen Pi Wallet to complete in Testnet.');}
 function receivePi(){let u=user?user.username:'etoppyofficial';alert('Receive Pi\nSend Pi to: @'+u+'\nWallet: EbuLord Global');}
 render();update();
-</script><style>.hero img{display:none!important}.hero{padding:10px 0!important;min-height:0!important}</style></body></html>
+</script><style>img[src*="A0037"]{display:none!important;visibility:hidden!important;opacity:0!important;width:0!important;height:0!important}div:has(> img[src*="A0037"]){display:none!important}</style></body></html>
   
     
     
