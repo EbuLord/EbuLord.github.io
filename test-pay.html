@@ -1,22 +1,77 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EbuLord Test Pay</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script>Pi.init({version:"2.0", sandbox:true});</script></head>
-<body style="font-family:sans-serif;padding:20px;text-align:center">
+<style>
+body{font-family:Arial;padding:20px;text-align:center}
+button{padding:14px 22px;font-size:17px;margin:10px;border-radius:10px;border:0;background:#6d28d9;color:#fff;width:100%;max-width:320px}
+#log{margin-top:20px;text-align:left;background:#f3f3f3;padding:12px;border-radius:10px;white-space:pre-wrap;font-size:13px}
+</style>
+</head>
+<body>
 <h2>EbuLord Test Pay</h2>
-<button onclick="login()" style="padding:15px 30px;font-size:18px">1. Login with Pi</button><br><br>
-<button onclick="pay()" style="padding:15px 30px;font-size:18px;background:#6c2bd9;color:#fff">2. Pay 0.1 Test-Pi</button>
-<p id="msg"></p>
+<p>0.1 Test-Pi</p>
+<button onclick="login()">1. Login with Pi</button><br>
+<button onclick="pay()">2. Pay 0.1 Test-Pi</button>
+<div id="log">Ready...</div>
+
 <script>
+const API_KEY = "PASTE_YOUR_TESTNET_API_KEY_HERE";
+Pi.init({ version: "2.0", sandbox: true });
+
+function log(m){ document.getElementById("log").textContent += "\n" + m; }
+
+let user = null;
 async function login(){
- try{ let a=await Pi.authenticate(['username','payments'],u=>{}); document.getElementById('msg').innerText='Logged in as '+a.user.username; }
- catch(e){ document.getElementById('msg').innerText='Login failed: '+e.message; }
+  try{
+    log("Logging in...");
+    const auth = await Pi.authenticate(['username','payments'], onIncomplete);
+    user = auth.user;
+    log("Logged in as: " + user.username);
+  }catch(e){ log("Login error: " + e.message); }
 }
+
 async function pay(){
- try{ await Pi.createPayment({amount:0.1,memo:'EbuLord Test',metadata:{t:'test'}},{
-  onReadyForServerApproval:(id)=>{ document.getElementById('msg').innerText='Approved '+id; },
-  onReadyForServerCompletion:(id,txid)=>{ document.getElementById('msg').innerText='SUCCESS TX: '+txid; },
-  onCancel:(id)=>{ document.getElementById('msg').innerText='Cancelled'; },
-  onError:(e)=>{ document.getElementById('msg').innerText='Error: '+e.message; }
- }); }catch(e){ document.getElementById('msg').innerText='Pay failed: '+e.message; }
+  if(!user){ log("Login first"); return; }
+  try{
+    log("Creating payment...");
+    await Pi.createPayment({
+      amount: 0.1,
+      memo: "EbuLord Test Payment",
+      metadata: { test: true }
+    }, {
+      onReadyForServerApproval: async function(paymentId){
+        log("Approving: " + paymentId);
+        const r = await fetch("https://api.minepi.com/v2/payments/" + paymentId + "/approve", {
+          method: "POST",
+          headers: { "Authorization": "Key " + API_KEY, "Content-Type": "application/json" },
+          body: "{}"
+        });
+        log("Approve status: " + r.status);
+        if(!r.ok) throw new Error("Approve failed " + r.status);
+      },
+      onReadyForServerCompletion: async function(paymentId, txid){
+        log("Completing: " + paymentId + " tx: " + txid);
+        const r = await fetch("https://api.minepi.com/v2/payments/" + paymentId + "/complete", {
+          method: "POST",
+          headers: { "Authorization": "Key " + API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ txid: txid })
+        });
+        log("Complete status: " + r.status);
+        if(r.ok) log("SUCCESS! Payment done.");
+      },
+      onCancel: function(paymentId){ log("Cancelled: " + paymentId); },
+      onError: function(error, payment){ log("Payment error: " + (error && error.message ? error.message : JSON.stringify(error))); }
+    });
+  }catch(e){ log("Error: " + e.message); }
 }
-</script></body></html>
+
+function onIncomplete(payment){
+  log("Incomplete payment found: " + payment.identifier);
+}
+</script>
+</body>
+</html>
