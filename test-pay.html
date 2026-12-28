@@ -7,8 +7,8 @@
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
 body{font-family:Arial;padding:20px;text-align:center}
-button{padding:14px 22px;font-size:17px;margin:10px;border-radius:10px;border:0;background:#6d28d9;color:#fff;width:100%;max-width:320px}
-#log{margin-top:20px;text-align:left;background:#f3f3f3;padding:12px;border-radius:10px;white-space:pre-wrap;font-size:13px}
+button{padding:14px 22px;font-size:17px;margin:10px;border-radius:10px;border:0;background:#6b21a8;color:#fff}
+#log{margin-top:20px;text-align:left;background:#f3f3f3;padding:12px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -19,58 +19,65 @@ button{padding:14px 22px;font-size:17px;margin:10px;border-radius:10px;border:0;
 <div id="log">Ready...</div>
 
 <script>
-const API_KEY="pf8peapjkv3bgekpkq6thrbv32zzggemwzal4qkckaco61qusfeyhwrib6hgustw"
+const BACKEND = "https://ebulord-pi-backend.netlify.app/api/pi-payment";
 Pi.init({ version: "2.0", sandbox: true });
 
 function log(m){ document.getElementById("log").textContent += "\n" + m; }
 
 let user = null;
+
+async function callBackend(action, paymentId, txid){
+  const res = await fetch(BACKEND, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, paymentId, txid })
+  });
+  const data = await res.json().catch(() => ({}));
+  log(action + " status: " + res.status + " " + JSON.stringify(data));
+  if(!res.ok) throw new Error(action + " failed");
+  return data;
+}
+
 async function login(){
   try{
     log("Logging in...");
-    const auth = await Pi.authenticate(['username','payments'], onIncomplete);
+    const auth = await Pi.authenticate(["username","payments"], onIncomplete);
     user = auth.user;
-    log("Logged in as: " + user.username);
+    log("Logged in: " + user.username);
   }catch(e){ log("Login error: " + e.message); }
 }
 
-async function pay(){
-  if(!user){ log("Login first"); return; }
+async function onIncomplete(payment){
+  log("Incomplete payment: " + payment.identifier);
   try{
-    log("Creating payment...");
-    await Pi.createPayment({
-      amount: 0.1,
-      memo: "EbuLord Test Payment",
-      metadata: { test: true }
-    }, {
-      onReadyForServerApproval: async function(paymentId){
-        log("Approving: " + paymentId);
-        const r = await fetch("https://api.minepi.com/v2/payments/" + paymentId + "/approve", {
-          method: "POST",
-          headers: { "Authorization": "Key " + API_KEY, "Content-Type": "application/json" },
-          body: "{}"
-        });
-        log("Approve status: " + r.status);
-        if(!r.ok) throw new Error("Approve failed " + r.status);
-      },
-      onReadyForServerCompletion: async function(paymentId, txid){
-        log("Completing: " + paymentId + " tx: " + txid);
-        const r = await fetch("https://api.minepi.com/v2/payments/" + paymentId + "/complete", {
-          method: "POST",
-          headers: { "Authorization": "Key " + API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({ txid: txid })
-        });
-        log("Complete status: " + r.status);
-        if(r.ok) log("SUCCESS! Payment done.");
-      },
-      onCancel: function(paymentId){ log("Cancelled: " + paymentId); },
-      onError: function(error, payment){ log("Payment error: " + (error && error.message ? error.message : JSON.stringify(error))); }
-    });
-  }catch(e){ log("Error: " + e.message); }
+    if(payment.transaction && payment.transaction.txid){
+      await callBackend("complete", payment.identifier, payment.transaction.txid);
+    }else{
+      await callBackend("approve", payment.identifier);
+    }
+  }catch(e){ log("Incomplete error: " + e.message); }
 }
 
-function onIncomplete(payment){
-  log("Incomplete payment found: " + payment.identifier);
+function pay(){
+  if(!user){ log("Login first"); return; }
+  log("Creating payment...");
+  Pi.createPayment({
+    amount: 0.1,
+    memo: "EbuLord test payment",
+    metadata: { type: "test" }
+  }, {
+    onReadyForServerApproval: async function(paymentId){
+      log("Approve: " + paymentId);
+      await callBackend("approve", paymentId);
+    },
+    onReadyForServerCompletion: async function(paymentId, txid){
+      log("Complete: " + paymentId + " txid: " + txid);
+      await callBackend("complete", paymentId, txid);
+      log("PAYMENT SUCCESS ✅");
+    },
+    onCancel: function(paymentId){ log("Cancelled: " + paymentId); },
+    onError: function(error, payment){ log("Error: " + error.message); }
+  });
 }
 </script>
 </body>
